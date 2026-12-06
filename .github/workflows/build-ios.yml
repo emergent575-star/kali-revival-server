@@ -1,0 +1,27 @@
+name: Build Kali Revival iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild -project ios/KaliRevival.xcodeproj -scheme KaliRevival -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/KaliRevival.app Payload/
+          /usr/bin/zip -r KaliRevival-unsigned.ipa Payload
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KaliRevival-unsigned-ipa
+          path: KaliRevival-unsigned.ipa
+          retention-days: 7
